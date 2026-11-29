@@ -949,6 +949,13 @@ impl Config {
     /// See [`Self::get_home()`] for security considerations regarding `$HOME` usage.
     #[allow(unreachable_code)]
     pub fn log_path() -> PathBuf {
+        // 允许把日志定向到指定目录（安装脚本会设为程序目录下的 log/）。
+        // 服务(SYSTEM)和用户会话进程都读这个环境变量。
+        if let Some(dir) = std::env::var_os("RUSTDESK_LOG_DIR") {
+            let path = PathBuf::from(dir);
+            std::fs::create_dir_all(&path).ok();
+            return path;
+        }
         #[cfg(target_os = "macos")]
         {
             if let Some(path) = dirs_next::home_dir().as_mut() {
