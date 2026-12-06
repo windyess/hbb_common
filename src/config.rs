@@ -925,6 +925,16 @@ impl Config {
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
+            // The Windows service sets this when it starts --server as the
+            // logged-in user, so that process keeps the system-profile config
+            // (id, password, rendezvous) instead of the user's own AppData.
+            if let Some(dir) = std::env::var_os("RUSTDESK_CONFIG_DIR") {
+                if !dir.is_empty() {
+                    let mut path = PathBuf::from(dir);
+                    path.push(p);
+                    return path;
+                }
+            }
             #[cfg(not(target_os = "macos"))]
             let org = "".to_owned();
             #[cfg(target_os = "macos")]
